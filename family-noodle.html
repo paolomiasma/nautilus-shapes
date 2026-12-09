@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<p style="margin:0;padding:10px max(5vw,16px) 0;background:#0b111c;font:14px Inter,system-ui,sans-serif"><a href="./" style="color:#9fb0c6">← All shapes</a></p>
+<title>The Family Noodle</title>
+<meta name="claude:search" content="An interactive 3D model of a family tree as branching worldlines: each person is a walking paper-doll-shaped noodle through time, and each child grows inside a mother's noodle and splits off at birth into its own branch. One plane of now cuts every branch at once, showing the whole family at that moment, each at their own age. Dark glass-and-gold look, like a spacetime family tree or chronophotograph sculpture.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, hushed and luminous
+   IDEA a family as one branching noodle press: children bud inside a mother's noodle and split off at birth
+   PICTURE the glass family tree in 3D, one gold plane of now cutting every branch
+   COLOUR deep ink ground, glass teal, gold for now
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: 3D left ~2/3, family portrait + controls right; phone: title, 3D, controls, portrait */
+:root{color-scheme:dark;--bg:#0b111c;--panel:#121a28;--edge:#24324a;--ink:#e8eef6;--soft:#9fb0c6;--glass:#7fd6d0;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 18px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.stage{position:relative;height:clamp(360px,66vh,680px);border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#16233a,#0b111c 70%);border:1px solid var(--edge);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.card h2{font:600 18px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 4px}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.eye{width:100%;aspect-ratio:4/3;display:block;margin-top:10px;border-radius:10px;background:#070b12}
+.who{margin-top:8px;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+label.row{display:block;margin-top:14px;font-size:14px}
+label.row span{display:flex;justify-content:space-between;gap:8px}
+label.row b{font-weight:500;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tog{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--edge);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
+.tog input{accent-color:var(--glass);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:#1b2638;border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--glass)}
+button:focus-visible,.tog:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:20px;color:var(--soft);font-size:15px}
+.notes b{color:var(--ink);font-weight:500}
+.small{font-size:13px;color:var(--soft);margin-top:14px}
+.err{color:var(--gold);padding:16px}
+.tag{position:absolute;transform:translate(-50%,-100%);font:500 13px Inter,system-ui,sans-serif;color:#1a1404;background:var(--gold);border-radius:6px;padding:1px 6px;pointer-events:none;white-space:nowrap}
+.gone{color:var(--soft)}
+</style>
+
+<div class="band">
+  <h1>The family noodle</h1>
+  <p class="lede">Five generations as one branching shape. Each child grows inside its mother's noodle and only becomes its own branch when she gives birth. One plane of now cuts every branch at once, so you see the whole family at that moment, each at their own age.</p>
+  <div class="grid">
+    <div class="stage" id="stage"><div class="hint">Drag to turn · scroll or pinch to zoom</div></div>
+    <div class="side">
+      <div class="card">
+        <h2>The family, now</h2>
+        <p id="eyeCap"></p>
+        <canvas class="eye" id="eye" width="480" height="360"></canvas>
+        <div class="who" id="who"></div>
+      </div>
+      <div class="card">
+        <label class="row" for="now"><span>Now <b id="nowV"></b></span>
+          <input type="range" id="now" min="0" max="2800" value="1150"></label>
+        <label class="row" for="thick"><span>Size of the self (length of its now) <b id="thickV"></b></span>
+          <input type="range" id="thick" min="0" max="1000" value="0"></label>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="walk" checked> Walks</label>
+          <label class="tog"><input type="checkbox" id="front"> Face forward</label>
+          <label class="tog"><input type="checkbox" id="names"> Show names</label>
+        </div>
+        <div class="btns">
+          <button id="play">Play the family</button>
+          <button id="side">Side view</button>
+          <button id="top">From above</button>
+          <button id="egg">From the first egg</button>
+        </div>
+        <p class="small">A sample family. Strides are drawn far slower than life so you can see them.</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b>The split.</b> Slide now to a birth: the baby grows inside its mother's gold doll, then her noodle splits and the child's branch walks off on its own.</p>
+    <p><b>From above.</b> The whole family is one tree, rooted in Ada's first moment and branching with every birth.</p>
+    <p><b>A longer now.</b> Widen the slice and the portrait blurs. A big enough self sees the family as one growing shape, not separate people.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { stage.insertAdjacentHTML('beforeend', '<p class="err">The 3D library did not load. Check the connection and reload.</p>'); }
+else {
+const END = 140, XS = .11, FLOOR = -1.1, WALK = .25, SPY = 6;
+const opt = { walk: true, front: false, names: false };
+const deg = Math.PI / 180, mix = (a, b, u) => a + (b - a) * u, smooth = x => x * x * (3 - 2 * x), clamp = x => Math.max(0, Math.min(1, x));
+const PEOPLE = [
+  { id: 'A', name: 'Ada', sex: 'f', born: 0, died: 88, lane: 3.5 },
+  { id: 'B', name: 'Bea', sex: 'f', born: 24, died: 112, lane: 2.1, mom: 'A' },
+  { id: 'C', name: 'Cal', sex: 'm', born: 30, died: 105, lane: 4.9, mom: 'A' },
+  { id: 'D', name: 'Dee', sex: 'f', born: 52, died: 999, lane: -.7, mom: 'B' },
+  { id: 'E', name: 'Eli', sex: 'm', born: 57, died: 999, lane: .7, mom: 'B' },
+  { id: 'F', name: 'Fay', sex: 'f', born: 80, died: 999, lane: -3.5, mom: 'D' },
+  { id: 'G', name: 'Gus', sex: 'm', born: 84, died: 999, lane: -2.1, mom: 'D' },
+  { id: 'H', name: 'Hal', sex: 'm', born: 110, died: 999, lane: -4.9, mom: 'F' }
+];
+const byId = Object.fromEntries(PEOPLE.map((p, i) => [p.id, Object.assign(p, { ph: i * 1.7 })]));
+const baby  = { H: .78, hr: .3, lf: .3, sW: .16, wW: .16, hW: .15, cD: .2, wD: .22, hD: .2, arm: .32, legW: .085, armW: .065, ab: 32, stride: .2, stoop: 0, skirt: 0, bun: 0 };
+const child = { H: 1.35, hr: .19, lf: .45, sW: .13, wW: .1, hW: .1, cD: .1, wD: .1, hD: .1, arm: .4, legW: .055, armW: .045, ab: 18, stride: 1, stoop: 0, skirt: 0, bun: 0 };
+const adult = { H: 1.9, hr: .13, lf: .49, sW: .125, wW: .085, hW: .095, cD: .1, wD: .085, hD: .1, arm: .43, legW: .045, armW: .035, ab: 14, stride: 1, stoop: 0, skirt: 0, bun: 0 };
+const elder = { ...adult, H: 1.74, hr: .14, sW: .11, wW: .095, hW: .105, stride: .55, stoop: 14, ab: 12, skirt: 0, bun: 1 };
+const KEYS = [[-.75, { ...baby, H: .03, stride: 0 }], [0, baby], [6, child], [25, adult], [70, adult], [85, elder]];
+function params(P, age) {
+  let p = KEYS[KEYS.length - 1][1];
+  for (let i = 1; i < KEYS.length; i++) if (age <= KEYS[i][0]) { const [a0, a] = KEYS[i - 1], [a1, b] = KEYS[i], u = smooth(clamp((age - a0) / (a1 - a0))); p = {}; for (const k in a) p[k] = mix(a[k], b[k], u); break; }
+  p = { ...p };
+  if (P.sex === 'f') { p.skirt = smooth(clamp((age - 10) / 8)); } else { p.skirt = 0; p.bun = 0; }
+  return p;
+}
+const proj = P => [opt.front ? P.l : P.f, P.y];
+function limb(path, widths) {
+  const pts = path.map(proj), n = pts.length, left = [], right = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+    const w = widths[i] / 2;
+    left.push([pts[i][0] - dy * w, pts[i][1] + dx * w]); right.push([pts[i][0] + dy * w, pts[i][1] - dx * w]);
+  }
+  return [...left, ...right.reverse()];
+}
+const circle = (c, r, k) => Array.from({ length: k }, (_, i) => [c[0] + r * Math.cos(i / k * 2 * Math.PI), c[1] + r * Math.sin(i / k * 2 * Math.PI)]);
+function pose(p, phi) {
+  const H = p.H, f = v => v * H;
+  const legLen = f(p.lf), thigh = legLen * .5, shin = legLen * .44, footL = legLen * .26, s = opt.walk ? p.stride : 0;
+  const legs = [1, -1].map(side => {
+    const ph = phi + (side > 0 ? 0 : Math.PI), th = s * 24 * deg * Math.sin(ph), ka = s * (5 + 30 * Math.max(0, Math.cos(ph))) * deg, sa = th - ka, l = side * f(p.hW) * .55;
+    const knee = { f: thigh * Math.sin(th), y: -thigh * Math.cos(th), l };
+    const ank = { f: knee.f + shin * Math.sin(sa), y: knee.y - shin * Math.cos(sa), l };
+    const toe = { f: ank.f + footL * Math.cos(sa), y: ank.y + footL * Math.sin(sa), l };
+    return { side, ph, knee, ank, toe };
+  });
+  const lowest = Math.min(...legs.flatMap(g => [g.ank.y, g.toe.y]));
+  const hipY = -lowest + f(.02), up = P => ({ ...P, y: P.y + hipY });
+  const headH = f(p.hr), r = headH / 2, torso = H - legLen - headH - f(.02), be = p.stoop * deg;
+  const axis = h => ({ f: h * Math.sin(be), y: hipY + h * Math.cos(be), l: 0 });
+  const lv = [[0, p.hW, p.hD], [.45, p.wW, p.wD], [1, p.sW, p.cD]];
+  const tp = lv.map(([h, w, d]) => { const A = axis(torso * h); return opt.front ? [f(w), A.y] : [A.f + f(d) / 2, A.y]; });
+  const tm = lv.map(([h, w, d]) => { const A = axis(torso * h); return opt.front ? [-f(w), A.y] : [A.f - f(d) / 2, A.y]; });
+  const sh = axis(torso), hc = { f: sh.f + (f(.02) + r) * Math.sin(be * 1.6), y: sh.y + (f(.02) + r) * Math.cos(be * 1.6), l: 0 };
+  const HC = proj(hc), br = Math.max(1e-4, r * .42 * p.bun);
+  const bun = opt.front ? [HC[0], HC[1] + r * .95] : [HC[0] - r * .6, HC[1] + r * .72];
+  const arms = legs.map(g => {
+    const S = { f: sh.f, y: sh.y - f(.02), l: g.side * f(p.sW) * .92 }, al = f(p.arm) * .5;
+    const sw = -s * 20 * deg * Math.sin(g.ph), el = (10 + s * 14) * deg, ab = p.ab * deg;
+    const E = { f: S.f + al * Math.sin(sw) * Math.cos(ab), y: S.y - al * Math.cos(sw) * Math.cos(ab), l: S.l + g.side * al * Math.sin(ab) };
+    const Hd = { f: E.f + al * Math.sin(sw + el) * Math.cos(ab), y: E.y - al * Math.cos(sw + el) * Math.cos(ab), l: E.l + g.side * al * Math.sin(ab) };
+    return limb([S, E, Hd], [f(p.armW), f(p.armW) * .9, f(p.armW) * .8]);
+  });
+  const hipP = side => ({ f: 0, y: hipY, l: side * f(p.hW) * .55 });
+  const legPolys = legs.map(g => limb([hipP(g.side), up(g.knee), up(g.ank), up(g.toe)], [f(p.legW) * 1.25, f(p.legW), f(p.legW) * .75, f(p.legW) * .45]));
+  const ws = Math.max(1e-3, p.skirt), wa = axis(torso * .45), ky = hipY - thigh * .95;
+  const skirt = opt.front
+    ? [[f(p.wW) * ws, wa.y], [-f(p.wW) * ws, wa.y], [-f(.15) * ws, mix(wa.y, ky, ws)], [f(.15) * ws, mix(wa.y, ky, ws)]]
+    : [[wa.f + f(p.wD) * .6 * ws, wa.y], [wa.f - f(p.wD) * .6 * ws, wa.y], [-f(.12) * ws, mix(wa.y, ky, ws)], [f(.12) * ws, mix(wa.y, ky, ws)]];
+  return [circle(HC, r, 18), circle(bun, br, 10), [...tp, ...tm.reverse()], skirt, ...legPolys, ...arms];
+}
+// where each person is: unborn children ride in the mother's belly, then branch out to their own lane
+function laneAt(P, T) { if (!P.mom) return P.lane; const m = laneAt(byId[P.mom], T); return mix(m, P.lane, smooth(clamp((T - P.born) / 8))); }
+function place(P, T) {
+  const age = T - P.born, z = laneAt(P, T);
+  if (!P.mom) return { age, z, y: 0, u: 0 };
+  const M = byId[P.mom], mH = params(M, T - M.born).H, k = 1 - smooth(clamp(age / .5));
+  return { age, z, y: mH * .4 * k, u: (opt.front ? 0 : mH * .07) * k };
+}
+const span = P => [P.born - .75, Math.min(P.died, END)];
+const xOf = T => (T - END / 2) * XS;
+function rings3(P, T) {
+  const at = place(P, T), p = params(P, at.age), x = xOf(T);
+  return pose(p, T * WALK * 2 * Math.PI + P.ph).map(poly => poly.map(([u, v]) => [x, FLOOR + at.y + v, at.z + at.u + u]));
+}
+function tubeInto(out, P, t0, t1, n, caps) {
+  const tri = (a, b, c) => out.push(...a, ...b, ...c);
+  let prev = rings3(P, t0);
+  for (let i = 1; i <= n; i++) {
+    const cur = rings3(P, t0 + (t1 - t0) * i / n);
+    cur.forEach((ring, q) => { const pr = prev[q], m = ring.length; for (let k = 0; k < m; k++) { const j = (k + 1) % m; tri(pr[k], ring[k], ring[j]); tri(pr[k], ring[j], pr[j]); } });
+    prev = cur;
+  }
+  if (caps) for (const t of [t0, t1]) rings3(P, t).forEach(r => {
+    THREE.ShapeUtils.triangulateShape(r.map(v => new THREE.Vector2(v[2], v[1])), []).forEach(([a, b, c]) => tri(r[a], r[b], r[c]));
+  });
+}
+function geom(arr) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); g.computeVertexNormals(); return g; }
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const view = (p, tg) => { camera.position.set(...p); controls.target.set(...tg); controls.update(); };
+const sideView = () => view([-6, 9, 20], [0, -.4, 0]);
+const topView = () => view([0, 24, .01], [0, 0, 0]);
+const eggView = () => view([-16, 3, 1], [0, -.4, 0]);
+sideView();
+scene.add(new THREE.AmbientLight(0xbfd8ff, .55));
+const d1 = new THREE.DirectionalLight(0xffffff, .9); d1.position.set(-4, 8, 8); scene.add(d1);
+const d2 = new THREE.DirectionalLight(0x7fd6d0, .5); d2.position.set(5, -3, -6); scene.add(d2);
+const grid = new THREE.GridHelper(22, 44, 0x24324a, 0x18233a); grid.position.y = FLOOR - .001; scene.add(grid);
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x7fd6d0, transparent: true, opacity: .2, roughness: .15, metalness: .1, side: THREE.DoubleSide, depthWrite: false });
+const slabMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, emissive: 0x7a5a10, transparent: true, opacity: .93, roughness: .35, side: THREE.DoubleSide });
+const plane = new THREE.Mesh(new THREE.PlaneGeometry(13, 3.4), new THREE.MeshBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false }));
+plane.rotation.y = Math.PI / 2;
+const frame = new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry), new THREE.LineBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: .45 }));
+frame.rotation.y = Math.PI / 2;
+scene.add(plane, frame);
+let body, slab;
+function swap(old, obj) { if (old) { scene.remove(old); old.geometry.dispose(); } scene.add(obj); return obj; }
+const state = { now: 57.5, w: .02 };
+function buildBody() {
+  const arr = [];
+  PEOPLE.forEach(P => { const [a, b] = span(P); tubeInto(arr, P, a, b, Math.ceil((b - a) * SPY), true); });
+  body = swap(body, new THREE.Mesh(geom(arr), glassMat));
+  buildSlab();
+}
+function buildSlab() {
+  const arr = [], t0 = state.now - state.w / 2, t1 = state.now + state.w / 2;
+  PEOPLE.forEach(P => { const [a, b] = span(P), s0 = Math.max(a, t0), s1 = Math.min(b, t1); if (s1 > s0) tubeInto(arr, P, s0, s1, Math.max(2, Math.ceil((s1 - s0) * SPY * 2)), true); });
+  slab = swap(slab, new THREE.Mesh(geom(arr), slabMat));
+  plane.position.set(xOf(state.now), .2, 0); frame.position.copy(plane.position);
+  $('nowV').textContent = 'year ' + Math.floor(state.now);
+  $('thickV').textContent = state.w < .3 ? 'an instant' : 'about ' + (state.w < 1.5 ? '1 year' : Math.round(state.w) + ' years');
+  drawEye();
+}
+const eye = $('eye'), ex = eye.getContext('2d');
+function drawEye() {
+  const W = eye.width, Hc = eye.height, k = W / 12.6, oy = Hc * .9, t0 = state.now - state.w / 2, t1 = state.now + state.w / 2;
+  const n = Math.max(1, Math.round((t1 - t0) * 40)), alpha = Math.min(1, 2.4 / n);
+  ex.clearRect(0, 0, W, Hc);
+  ex.strokeStyle = 'rgba(159,176,198,.22)'; ex.lineWidth = 1;
+  ex.beginPath(); ex.moveTo(0, oy); ex.lineTo(W, oy); ex.stroke();
+  ex.fillStyle = `rgba(242,193,78,${alpha})`;
+  for (let i = 0; i <= n; i++) {
+    const T = n === 1 ? state.now : t0 + (t1 - t0) * i / n;
+    PEOPLE.forEach(P => {
+      const [a, b] = span(P); if (T < a || T > b) return;
+      rings3(P, T).forEach(poly => { ex.beginPath(); poly.forEach(([, y, z], j) => { const X = W / 2 - z * k, Y = oy - (y - FLOOR) * k; j ? ex.lineTo(X, Y) : ex.moveTo(X, Y); }); ex.closePath(); ex.fill(); });
+    });
+  }
+  const alive = PEOPLE.filter(P => state.now >= P.born - .75 && state.now <= Math.min(P.died, END));
+  if (opt.names) {
+    ex.fillStyle = '#e8eef6'; ex.font = '500 12px Inter, system-ui, sans-serif'; ex.textAlign = 'center';
+    alive.forEach(P => { if (state.now >= P.born) ex.fillText(P.name, W / 2 - laneAt(P, state.now) * k, oy + 14); });
+  }
+  const gone = PEOPLE.filter(P => state.now > P.died);
+  $('who').textContent = alive.length ? alive.map(P => P.name + ' ' + (state.now < P.born ? '(unborn)' : Math.floor(state.now - P.born))).join(' · ') : 'No one yet.';
+  if (gone.length) { const g = document.createElement('div'); g.className = 'gone'; g.textContent = 'Gone: ' + gone.map(P => P.name + ' (died at ' + (P.died - P.born) + ')').join(' · '); $('who').append(g); }
+  $('eyeCap').textContent = state.w < .3 ? 'Everyone alive at this moment, each at their own age.' : 'A slower self sees ' + Math.round(state.w) + ' years of this family at once.';
+}
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+ro.observe(stage);
+const setW = v => { state.w = .02 + 40 * (v / 1000) ** 2.2; };
+$('now').addEventListener('input', e => { state.now = e.target.value / 20; buildSlab(); });
+$('thick').addEventListener('input', e => { setW(e.target.value); buildSlab(); });
+['walk', 'front'].forEach(id => $(id).addEventListener('change', e => { opt[id] = e.target.checked; buildBody(); }));
+const tags = PEOPLE.map(P => { const d = document.createElement('div'); d.className = 'tag'; d.textContent = P.name; d.hidden = true; stage.append(d); return d; });
+const v3 = new THREE.Vector3();
+function placeTags() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  PEOPLE.forEach((P, i) => {
+    const show = opt.names && state.now >= P.born && state.now <= Math.min(P.died, END);
+    tags[i].hidden = !show; if (!show) return;
+    v3.set(xOf(state.now), FLOOR + params(P, state.now - P.born).H + .25, laneAt(P, state.now)).project(camera);
+    if (v3.z > 1) { tags[i].hidden = true; return; }
+    tags[i].style.left = ((v3.x + 1) / 2 * w) + 'px'; tags[i].style.top = ((1 - v3.y) / 2 * h) + 'px';
+  });
+}
+$('names').addEventListener('change', e => { opt.names = e.target.checked; drawEye(); placeTags(); });
+$('side').addEventListener('click', sideView);
+$('top').addEventListener('click', topView);
+$('egg').addEventListener('click', eggView);
+let playing = false, last = 0;
+$('play').addEventListener('click', () => { playing = !playing; $('play').classList.toggle('on', playing); $('play').textContent = playing ? 'Pause' : 'Play the family'; if (playing && state.now >= END - .01) state.now = 0; });
+setW(0);
+buildBody();
+function loop(ts) {
+  if (playing) {
+    state.now = Math.min(END, state.now + Math.min(50, ts - last) / 1000 * 2);
+    $('now').value = Math.round(state.now * 20); buildSlab();
+    if (state.now >= END) { playing = false; $('play').classList.remove('on'); $('play').textContent = 'Play the family'; }
+  }
+  last = ts; controls.update(); renderer.render(scene, camera); placeTags(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+}
+</script>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<p style="margin:0;padding:10px max(5vw,16px) 0;background:#0b111c;font:14px Inter,system-ui,sans-serif"><a href="./" style="color:#9fb0c6">← All shapes</a></p>
+<title>The Planet Noodle</title>
+<meta name="claude:search" content="An interactive 3D model of life on a planet as one branching shape that grows like slime mold: from a single point, lineages wander over the sphere, fork, and sometimes die out, their cross-sections evolving from cells to colonies to walking bodies. One slider advances every branch's now the same distance, lit gold, with a flat world map of where everything alive is at that moment. Dark glass-and-gold look, like a physarum network or tree of life on a globe.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, hushed and luminous
+   IDEA life as a slime mold of noodles over a planet: every lineage is a branch, now is the same distance down each
+   PICTURE the planet in 3D covered in wandering glass branches, gold slabs where each one's now is
+   COLOUR deep ink ground, ocean-dark planet, glass teal, gold for now
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: 3D left ~2/3, world map of now + controls right; phone: title, 3D, controls, map */
+:root{color-scheme:dark;--bg:#0b111c;--panel:#121a28;--edge:#24324a;--ink:#e8eef6;--soft:#9fb0c6;--glass:#7fd6d0;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 18px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.stage{position:relative;height:clamp(360px,68vh,700px);border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#16233a,#0b111c 70%);border:1px solid var(--edge);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.card h2{font:600 18px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 4px}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.eye{width:100%;aspect-ratio:2/1;display:block;margin-top:10px;border-radius:10px;background:#070b12}
+label.row{display:block;margin-top:14px;font-size:14px}
+label.row span{display:flex;justify-content:space-between;gap:8px}
+label.row b{font-weight:500;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:#1b2638;border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--glass)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:20px;color:var(--soft);font-size:15px}
+.notes b{color:var(--ink);font-weight:500}
+.small{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+
+<div class="band">
+  <h1>The planet noodle</h1>
+  <p class="lede">All of life as one branching shape, growing like a slime mold. From a single point, lineages wander over the planet, fork, and sometimes die out. Each lineage's cross-section grows from a cell into a colony and then a walking body. Now is the same distance down every branch, so one slider lights every lineage's present at once.</p>
+  <div class="grid">
+    <div class="stage" id="stage"><div class="load" id="load">Growing the planet…</div><div class="hint">Drag to turn · scroll or pinch to zoom</div></div>
+    <div class="side">
+      <div class="card">
+        <h2>World map of now</h2>
+        <p id="eyeCap"></p>
+        <canvas class="eye" id="eye" width="520" height="260"></canvas>
+      </div>
+      <div class="card">
+        <label class="row" for="now"><span>Now <b id="nowV"></b></span>
+          <input type="range" id="now" min="0" max="300" value="210"></label>
+        <label class="row" for="thick"><span>Size of the self (length of its now) <b id="thickV"></b></span>
+          <input type="range" id="thick" min="0" max="1000" value="0"></label>
+        <div class="btns">
+          <button id="play">Play life</button>
+          <button id="side">Side view</button>
+          <button id="top">From the origin</button>
+          <button id="seed">Grow a different planet</button>
+        </div>
+        <p class="small">Not to scale. The stages follow the ladder from Inani's 2015 video: membrane, colony, organism.</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b>Forks.</b> Every new lineage peels off its parent at the exact point of the split and curves away, so you can follow any branch back to the first point.</p>
+    <p><b>Like a slime mold.</b> Each tip wanders, senses where others have already been, and turns toward open ground. Some lineages run long, some end early, and crowded ones die out.</p>
+    <p><b>A planet-sized now.</b> Widen the slice and every gold slab stretches. A self as big as the planet sees whole ages of life as one shape.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { $('load').textContent = 'The 3D library did not load. Check the connection and reload.'; }
+else {
+const R = 5, N = 300, DS = .055, CAP = 64, M = 44, GW = 96, GH = 48;
+const mix = (a, b, u) => a + (b - a) * u, smooth = x => x * x * (3 - 2 * x), clamp = x => Math.max(0, Math.min(1, x));
+// cross-sections resampled to M points: a cell, a colony (star), a body (paper doll)
+function resample(P) {
+  const seg = P.map((p, i) => Math.hypot(P[(i + 1) % P.length][0] - p[0], P[(i + 1) % P.length][1] - p[1])), tot = seg.reduce((a, b) => a + b, 0), out = [];
+  let i = 0, acc = 0;
+  for (let k = 0; k < M; k++) { const d = k / M * tot; while (acc + seg[i] < d) { acc += seg[i]; i++; } const u = (d - acc) / seg[i], a = P[i], b = P[(i + 1) % P.length]; out.push([mix(a[0], b[0], u), mix(a[1], b[1], u)]); }
+  return out;
+}
+const CELL = resample(Array.from({ length: 64 }, (_, i) => { const a = Math.PI / 2 - i / 64 * 2 * Math.PI; return [.5 * Math.cos(a), .5 + .5 * Math.sin(a)]; }));
+const STAR = resample(Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 - i * Math.PI / 5, r = i % 2 ? .24 : .55; return [r * Math.cos(a), .5 + r * Math.sin(a)]; }));
+const DOLL = resample((() => {
+  const r = .065, cy = 1 - r, h = [];
+  for (let i = 1; i <= 8; i++) { const a = mix(Math.PI / 2, -Math.acos(.033 / r), i / 8); h.push([r * Math.cos(a), cy + r * Math.sin(a)]); }
+  h.push([.04, .83], [.14, .815], [.38, .64], [.37, .58], [.12, .73], [.1, .6], [.12, .48], [.1, .27], [.08, .06], [.11, 0], [.03, 0], [.03, .06], [.035, .27]);
+  return [[0, 1], ...h, [0, .47], ...h.slice().reverse().map(([x, y]) => [-x, y])];
+})());
+const SEC = [];
+for (let s = 0; s <= N; s++) {
+  const u = s / N, a = smooth(clamp((u - .3) / .12)), b = smooth(clamp((u - .58) / .12)), sc = mix(mix(.13, .2, a), .34, b);
+  SEC.push(CELL.map((c, k) => [mix(mix(c[0], STAR[k][0], a), DOLL[k][0], b) * sc, mix(mix(c[1], STAR[k][1], a), DOLL[k][1], b) * sc]));
+}
+const CAPS = SEC.map(s => THREE.ShapeUtils.triangulateShape(s.map(([l, v]) => new THREE.Vector2(l, v)), []));
+// slime-mold growth on the unit sphere
+let seed = 11, branches = [];
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const V = THREE.Vector3;
+function rot(h, p, a) { return h.clone().multiplyScalar(Math.cos(a)).add(new V().crossVectors(p, h).multiplyScalar(Math.sin(a))); }
+function grow() {
+  const grid = new Float32Array(GW * GH), cell = p => { const gx = Math.floor((Math.atan2(p.z, p.x) + Math.PI) / (2 * Math.PI) * GW) % GW, gy = Math.min(GH - 1, Math.floor((Math.asin(Math.max(-1, Math.min(1, p.y))) + Math.PI / 2) / Math.PI * GH)); return gy * GW + gx; };
+  const expo = m => -m * Math.log(1 - rnd() * .999);
+  const dens = q => { const i = cell(q), gx = i % GW, gy = (i - gx) / GW; let t = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const y = gy + dy; if (y >= 0 && y < GH) t += grid[y * GW + (gx + dx + GW) % GW]; } return t; };
+  branches = [];
+  const make = (s0, p, h) => { const b = { s0, s1: N, P: [p.clone()], H: [h.clone()], alive: true, turn: 0, turnLeft: 0, next: s0 + 4 + expo(18) }; branches.push(b); return b; };
+  for (let k = 0; k < 5; k++) { const a = k / 5 * 2 * Math.PI + rnd() * .4; make(0, new V(0, 1, 0), new V(Math.cos(a), 0, Math.sin(a))).next = 8 + expo(20); }
+  for (let s = 1; s <= N; s++) {
+    let live = branches.filter(b => b.alive);
+    for (const b of live) {
+      if (!b.alive) continue;
+      const p = b.P[b.P.length - 1]; let h = b.H[b.H.length - 1], a = (rnd() - .5) * .42;
+      if (b.turnLeft > 0) { a += b.turn; b.turnLeft--; }
+      const look = d => { const q = p.clone().add(rot(h, p, d).multiplyScalar(.9 / R)).normalize(); return dens(q); };
+      const l = look(-.6), c = look(0), r = look(.6);
+      if (Math.min(l, r) < c) a += (l < r ? -1 : 1) * .2;
+      h = rot(h, p, a);
+      const q = p.clone().add(h.clone().multiplyScalar(DS / R)).normalize();
+      h = h.sub(q.clone().multiplyScalar(h.dot(q))).normalize();
+      grid[cell(q)] += .18;
+      b.P.push(q); b.H.push(h);
+      const nLive = branches.filter(x => x.alive).length;
+      if (s >= b.next && nLive < CAP) {
+        const ang = (rnd() < .5 ? -1 : 1) * (.7 + rnd() * .7), kid = make(s, q, h);
+        kid.turn = ang / 9; kid.turnLeft = 9; b.turn = -ang * .35 / 9; b.turnLeft = 9;
+        b.next = s + 5 + expo(24); kid.next = s + 5 + expo(24);
+      } else if (nLive > 6 && (rnd() < .0012 || (dens(q) > 4 && rnd() < .03))) { b.alive = false; b.s1 = s; }
+    }
+  }
+}
+// geometry: each ring is a section standing on the surface, facing along the branch
+function ringPts(b, i) {
+  const p = b.P[i], h = b.H[i], lat = new V().crossVectors(p, h), sec = SEC[b.s0 + i], o = p.clone().multiplyScalar(R);
+  return sec.map(([l, v]) => [o.x + p.x * v + lat.x * l, o.y + p.y * v + lat.y * l, o.z + p.z * v + lat.z * l]);
+}
+function build(parts) {
+  const pos = [], idx = [];
+  for (const [b, i0, i1, capA, capB] of parts) {
+    const base = pos.length / 3;
+    for (let i = i0; i <= i1; i++) ringPts(b, i).forEach(v => pos.push(...v));
+    for (let i = 0; i < i1 - i0; i++) for (let k = 0; k < M; k++) { const a = base + i * M + k, c = base + i * M + (k + 1) % M; idx.push(a, a + M, c + M, a, c + M, c); }
+    if (capA) CAPS[b.s0 + i0].forEach(t => idx.push(...t.map(x => base + x)));
+    if (capB) CAPS[b.s0 + i1].forEach(t => idx.push(...t.map(x => base + (i1 - i0) * M + x)));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const view = p => { camera.position.set(...p); controls.target.set(0, 0, 0); controls.update(); };
+const sideView = () => view([10, 8, 14]);
+const topView = () => view([0, 20, .01]);
+sideView();
+scene.add(new THREE.AmbientLight(0xbfd8ff, .5));
+const d1 = new THREE.DirectionalLight(0xffffff, .95); d1.position.set(8, 10, 10); scene.add(d1);
+const d2 = new THREE.DirectionalLight(0x7fd6d0, .45); d2.position.set(-8, -4, -6); scene.add(d2);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(R - .02, 96, 64), new THREE.MeshStandardMaterial({ color: 0x10243d, roughness: .7, metalness: .05 })));
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x7fd6d0, transparent: true, opacity: .55, roughness: .2, metalness: .1, side: THREE.DoubleSide });
+const slabMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, emissive: 0x8a6510, roughness: .35, side: THREE.DoubleSide });
+let body, slab;
+function swap(old, obj) { if (old) { scene.remove(old); old.geometry.dispose(); } scene.add(obj); return obj; }
+const state = { now: 210, w: 0 };
+function buildBody() {
+  body = swap(body, new THREE.Mesh(build(branches.map(b => [b, 0, b.P.length - 1, false, b.s1 < N])), glassMat));
+  buildSlab();
+}
+const span = (b, s) => { const i0 = Math.max(0, s - b.s0), i1 = Math.min(b.P.length - 1, i0 + Math.max(1, state.w)); return i0 >= i1 ? (i0 > 0 ? [i0 - 1, i0] : null) : [i0, i1]; };
+function buildSlab() {
+  const parts = [];
+  branches.forEach(b => { if (state.now < b.s0 || state.now > b.s1) return; const sp = span(b, state.now); if (sp) parts.push([b, sp[0], sp[1], true, true]); });
+  slab = swap(slab, new THREE.Mesh(build(parts), slabMat));
+  const u = state.now / N;
+  $('nowV').textContent = u < .36 ? 'single cells' : u < .64 ? 'colonies' : 'bodies';
+  $('thickV').textContent = state.w < 1 ? 'an instant' : Math.round(state.w / N * 100) + '% of life’s story';
+  drawEye(parts.length);
+}
+const eye = $('eye'), ex = eye.getContext('2d');
+const mapXY = p => [(Math.atan2(p.z, p.x) + Math.PI) / (2 * Math.PI) * eye.width, (1 - (Math.asin(Math.max(-1, Math.min(1, p.y))) + Math.PI / 2) / Math.PI) * eye.height];
+function trail(b, i0, i1) { let prev = null; ex.beginPath(); for (let i = i0; i <= i1; i++) { const [x, y] = mapXY(b.P[i]); if (prev && Math.abs(x - prev[0]) < eye.width / 2) ex.lineTo(x, y); else ex.moveTo(x, y); prev = [x, y]; } ex.stroke(); }
+function drawEye(count) {
+  const W = eye.width, H = eye.height;
+  ex.clearRect(0, 0, W, H);
+  ex.strokeStyle = 'rgba(159,176,198,.18)'; ex.lineWidth = 1; ex.strokeRect(.5, .5, W - 1, H - 1);
+  ex.strokeStyle = 'rgba(127,214,208,.4)'; ex.lineWidth = 1.2;
+  branches.forEach(b => { const last = Math.min(b.P.length - 1, state.now - b.s0); if (last > 0) trail(b, 0, last); });
+  ex.strokeStyle = '#f2c14e'; ex.fillStyle = '#f2c14e'; ex.lineWidth = 3;
+  branches.forEach(b => { if (state.now < b.s0 || state.now > b.s1) return; const sp = span(b, state.now); if (!sp) return; if (state.w >= 1) trail(b, sp[0], sp[1]); const [x, y] = mapXY(b.P[sp[0]]); ex.beginPath(); ex.arc(x, y, 3, 0, 2 * Math.PI); ex.fill(); });
+  const ended = branches.filter(b => b.s1 < state.now).length;
+  $('eyeCap').textContent = count + (count === 1 ? ' lineage' : ' lineages') + ' alive now' + (ended ? ', ' + ended + ' ended' : '') + '. Pole at top, all from one origin.';
+}
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+ro.observe(stage);
+$('now').addEventListener('input', e => { state.now = +e.target.value; buildSlab(); });
+$('thick').addEventListener('input', e => { state.w = Math.round(150 * (e.target.value / 1000) ** 2); buildSlab(); });
+$('side').addEventListener('click', sideView);
+$('top').addEventListener('click', topView);
+$('seed').addEventListener('click', () => { seed = 1 + Math.floor(Math.random() * 2e9); grow(); buildBody(); });
+let playing = false, last = 0, acc = 0;
+$('play').addEventListener('click', () => { playing = !playing; $('play').classList.toggle('on', playing); $('play').textContent = playing ? 'Pause' : 'Play life'; if (playing && state.now >= N) state.now = 0; });
+setTimeout(() => {
+  grow(); buildBody(); $('load').hidden = true;
+  const loop = ts => {
+    if (playing) {
+      acc += Math.min(50, ts - last) / 1000 * 12;
+      if (acc >= 1) { state.now = Math.min(N, state.now + Math.floor(acc)); acc %= 1; $('now').value = state.now; buildSlab(); }
+      if (state.now >= N) { playing = false; $('play').classList.remove('on'); $('play').textContent = 'Play life'; }
+    }
+    last = ts; controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}, 30);
+}
+}
+</script>
