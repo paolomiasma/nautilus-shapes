@@ -98,7 +98,7 @@ const stage = $('stage');
 if (!window.THREE) { $('load').textContent = 'The 3D library did not load. Check the connection and reload.'; }
 else {
 // time runs along x. phases: braid in [0,6], life [6,D], fray [D,D+L1], compost [D+L1,G0], braid into new [G0,G1], new lives [G1,L]
-const L = 40, NX = 401, D = 20, L1 = 7, G0 = 28.5, G1 = 33.5, LV = 8, S = 256, O = 90, TW = .12, SIG = .95;
+const L = 40, NX = 401, D = 20, L1 = 7, G0 = 28.5, G1 = 33.5, LV = 8, S = 256, O = 60, TW = .12, SIG = .72;
 const C0 = [0, 0], CJ = [[4.6, -1.2], [-1.2, 5], [-3.8, -3.8]], RJ = [.95, .85, .82], R0 = 1.4;
 let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
@@ -112,26 +112,34 @@ function weave() {
   const tPre = tree(), tFray = tree(), tGath = tree(), rPre = shuffle(S), rGath = shuffle(S);
   P = []; OUT = [];
   for (let s = 0; s < S; s++) {
-    const rho = R0 * Math.sqrt(rnd()), th = rnd() * 2 * Math.PI, j = rGath[s] < 96 ? 0 : rGath[s] < 176 ? 1 : 2, rho2 = RJ[j] * Math.sqrt(rnd()), th2 = rnd() * 2 * Math.PI, wob = rnd() * 6.28;
+    const rho = R0 * Math.sqrt(rnd()), th = rnd() * 2 * Math.PI, j = rGath[s] < 128 ? 0 : rGath[s] < 192 ? 1 : 2, rho2 = RJ[j] * Math.sqrt(rnd()), th2 = rnd() * 2 * Math.PI, wob = rnd() * 6.28;
     const slot = (c, r, t, sc, x) => [c[0] + r * sc * Math.cos(t + x * TW), c[1] + r * sc * Math.sin(t + x * TW)];
     const pre = x => { const p = slot(C0, rho, th, scalePre(x), x); for (let k = 1; k <= LV; k++) { const g = rPre[s] >> (LV - k), m = .5 + (LV - k) * .58 + tPre.jit[k][g], w = 1 - sm((x - m + .8) / .8); p[0] += w * tPre.off[k][g][0]; p[1] += w * tPre.off[k][g][1]; } return p; };
-    const fray = x => { const p = slot(C0, rho, th, 1 - .85 * sm((x - D) / 2), x); for (let k = 1; k <= LV; k++) { const g = s >> (LV - k), m = D + (k - 1) * .75 + tFray.jit[k][g], w = sm((x - m) / .8); p[0] += w * tFray.off[k][g][0]; p[1] += w * tFray.off[k][g][1]; } return p; };
-    const gath = x => { const t = sm((x - G0) / (G1 - G0)), c = [C0[0] + (CJ[j][0] - C0[0]) * t, C0[1] + (CJ[j][1] - C0[1]) * t], p = slot(c, rho2, th2, scaleNew(x), x); let ox = 0, oy = 0; for (let k = 1; k <= LV; k++) { const g = rGath[s] >> (LV - k), m = G0 + .5 + (LV - k) * .52 + tGath.jit[k][g], w = 1 - sm((x - m + .8) / .8); ox += w * tGath.off[k][g][0]; oy += w * tGath.off[k][g][1]; } const a = 1.1 * Math.max(0, G1 - x), ca = Math.cos(a), sa = Math.sin(a); p[0] += ox * ca - oy * sa; p[1] += ox * sa + oy * ca; return p; };
+    const fray = x => { const p = slot(C0, rho, th, 1 - .85 * sm((x - D) / 2), x); for (let k = 1; k <= LV; k++) { const g = s >> (LV - k), m = D + (k - 1) * .75 + tFray.jit[k][g], w = sm((x - m) / 1.3); p[0] += w * tFray.off[k][g][0]; p[1] += w * tFray.off[k][g][1]; } return p; };
+    P.push({ s, j, rho2, th2, fray, pre, slot, rho, th });
+  }
+  const E = P.map(q => q.fray(D + L1)), KJ = [1, 2, 2];
+  const mean = new Map();
+  for (let k = 0; k <= LV; k++) { const sum = new Map(); P.forEach((q, n) => { const g = k + ':' + (rGath[q.s] >> (LV - k)), v = sum.get(g) || [0, 0, 0]; v[0] += E[n][0]; v[1] += E[n][1]; v[2]++; sum.set(g, v); }); sum.forEach((v, g) => mean.set(g, [v[0] / v[2], v[1] / v[2]])); }
+  const mk = (k, s) => mean.get(k + ':' + (rGath[s] >> (LV - k)));
+  const strands = P; P = [];
+  strands.forEach(q => {
+    const { s, j, rho2, th2, fray, pre, slot, rho, th } = q, kj = KJ[j], base = mk(kj, s);
+    const gath = x => { const t = sm((x - G0) / (G1 - G0)), p = [base[0] + (CJ[j][0] - base[0]) * t, base[1] + (CJ[j][1] - base[1]) * t]; let ox = 0, oy = 0; for (let k = kj + 1; k <= LV; k++) { const a = mk(k, s), b = mk(k - 1, s), m = G0 + .4 + (LV - k) * .62 + (tGath.jit[k][rGath[s] >> (LV - k)]), w = 1 - sm((x - m + 1.1) / 1.1); ox += w * (a[0] - b[0]); oy += w * (a[1] - b[1]); } const an = .28 * Math.max(0, x - D - L1), ca = Math.cos(an), sa = Math.sin(an); const sl = slot([0, 0], rho2, th2, scaleNew(x) * sm((x - G1 + 1.5) / 1.5), x); p[0] += ox * ca - oy * sa + sl[0]; p[1] += ox * sa + oy * ca + sl[1]; return p; };
     const arr = new Float32Array(NX * 3);
     for (let i = 0; i < NX; i++) {
       const x = xOf(i); let p;
       if (x <= 6) p = pre(x); else if (x <= D) p = slot(C0, rho, th, 1, x); else if (x <= D + L1) p = fray(x);
-      else if (x < G0) { const a = fray(D + L1), b = gath(G0), t = sm((x - D - L1) / (G0 - D - L1)), w = Math.sin(t * Math.PI) * .5; p = [a[0] + (b[0] - a[0]) * t + w * Math.cos(wob + x), a[1] + (b[1] - a[1]) * t + w * Math.sin(wob + x)]; }
       else p = gath(x);
       arr.set([x, p[0], p[1]], i * 3);
     }
     P.push({ arr, i0: 0, out: false });
-  }
+  });
   for (let o = 0; o < O; o++) {
-    const j = Math.floor(rnd() * 3), x0 = G1 - 1 + rnd() * (L - 5 - G1 + 1), a0 = rnd() * 2 * Math.PI, r2 = RJ[j] * Math.sqrt(rnd()), th = a0 + 5 * .8 - (x0 + 5) * TW;
+    const j = Math.floor(rnd() * 3), x0 = G1 - 1 + rnd() * (L - 5 - G1 + 1), a0 = rnd() * 2 * Math.PI, r2 = RJ[j] * Math.sqrt(rnd()), th = a0 + 5 * .45 - (x0 + 5) * TW;
     const arr = new Float32Array(NX * 3), i0 = Math.ceil(x0 / (L / (NX - 1)));
     for (let i = i0; i < NX; i++) {
-      const x = xOf(i), t = sm((x - x0) / 5), rad = 9 * (1 - t) + r2 * scaleNew(x) * t, ang = x < x0 + 5 ? a0 + (x - x0) * .8 : th + x * TW;
+      const x = xOf(i), t = sm((x - x0) / 5), rad = 5.5 * (1 - t) + r2 * scaleNew(x) * t, ang = x < x0 + 5 ? a0 + (x - x0) * .45 : th + x * TW;
       arr.set([x, CJ[j][0] + rad * Math.cos(ang), CJ[j][1] + rad * Math.sin(ang)], i * 3);
     }
     P.push({ arr, i0, out: true }); OUT.push(P.length - 1);
@@ -202,7 +210,7 @@ function update() {
   }
   P.forEach(s => { if ((s.out && !opt.outside) || !at(s, now, q)) return; cx.fillStyle = s.out ? '#9cc4a4' : '#f2c14e'; cx.beginPath(); cx.arc(W / 2 + q[1] * sc, H / 2 - q[0] * sc, 2.4, 0, 2 * Math.PI); cx.fill(); });
 }
-const views = { side: () => { camera.position.set(L / 2, 9, 40); controls.target.set(L / 2, 0, 0); }, along: () => { camera.position.set(now - 9, 4, 7); controls.target.set(now + 6, 0, 0); } };
+const views = { side: () => { camera.position.set(L / 2, 10, 62); controls.target.set(L / 2, 0, 0); }, along: () => { camera.position.set(now - 9, 4, 7); controls.target.set(now + 6, 0, 0); } };
 function setView(v) { opt.view = v; views[v](); controls.update(); $('vSide').classList.toggle('on', v === 'side'); $('vAlong').classList.toggle('on', v === 'along'); }
 const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
 ro.observe(stage);
