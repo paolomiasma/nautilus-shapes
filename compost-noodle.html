@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<p style="margin:0;padding:10px max(5vw,16px) 0;background:#0b111c;font:14px Inter,system-ui,sans-serif"><a href="./" style="color:#9fb0c6">← All shapes</a></p>
+<title>The Compost Noodle</title>
+<meta name="claude:search" content="An interactive 3D model of the compost side of a life's shape through time: fine filaments braid together into one body, the body lives, then at death frays into finer and finer forking filaments that scatter like compost and braid into three new bodies, joined by strands from elsewhere. A gold plane of now slides along time and a side panel shows the cross-section of strands at that moment. Dark earthy scene with gold strands and glass bodies.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, quiet and earthy
+   IDEA a body is a knot in a flow of filaments: braided in, lived, frayed out, braided into new things
+   PICTURE strands converging into a glass noodle, the noodle fraying into forking filaments, the filaments braiding into three new noodles
+   COLOUR dark loam ground, gold for strands from the old life, sage for strands from elsewhere, glass bodies
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: 3D left ~2/3, cross-section + controls right; phone: title, 3D, controls, cross-section */
+:root{color-scheme:dark;--bg:#0a0907;--panel:#15130f;--edge:#2e2a22;--ink:#efe9dd;--soft:#b3a994;--gold:#f2c14e;--sage:#9cc4a4;--glass:#bfd8e6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 18px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.stage{position:relative;height:clamp(380px,70vh,720px);border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#1a1610,#070605 78%);border:1px solid var(--edge);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.card h2{font:600 18px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 4px}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.phase{font:600 19px/1.25 "Space Grotesk",system-ui,sans-serif;color:var(--gold);margin:2px 0 6px}
+.cut{width:100%;aspect-ratio:1;display:block;margin-top:10px;border-radius:10px;background:#070605}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--soft)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+label.row{display:block;margin-top:4px;font-size:14px}
+label.row span{display:flex;justify-content:space-between;gap:8px}
+label.row b{font-weight:500;color:var(--gold);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tog{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--edge);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
+.tog input{accent-color:var(--sage);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:#221f18;border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--sage)}
+button:focus-visible,.tog:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:20px;color:var(--soft);font-size:15px}
+.notes b{color:var(--ink);font-weight:500}
+</style>
+
+<div class="band">
+  <h1>The compost noodle</h1>
+  <p class="lede">The other end of the shape. A body is a knot in a flow of fine filaments. They braid together into a life, the life holds them for a while, and at death it frays into finer and finer forks that scatter like compost and braid into new things.</p>
+  <div class="grid">
+    <div class="stage" id="stage"><div class="load" id="load">Spinning the filaments…</div><div class="hint">Drag to turn · scroll or pinch to zoom</div></div>
+    <div class="side">
+      <div class="card">
+        <label class="row" for="now"><span>Now <b id="nowV"></b></span>
+          <input type="range" id="now" min="0" max="1000" value="580"></label>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="bodies" checked> Show bodies</label>
+          <label class="tog"><input type="checkbox" id="outside" checked> Strands from elsewhere</label>
+        </div>
+        <div class="btns">
+          <button id="play">Play</button>
+          <button id="vSide" class="on">Side</button>
+          <button id="vAlong">Down the timeline</button>
+          <button id="seed">New weave</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>The cut at now</h2>
+        <div class="phase" id="phase"></div>
+        <p>Slice across every strand at this moment. A body is a tight bundle; compost is the bundle come apart.</p>
+        <canvas class="cut" id="cut" width="520" height="520"></canvas>
+        <div class="key"><span><i style="background:var(--gold)"></i>from the old life</span><span><i style="background:var(--sage)"></i>from elsewhere</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b>Braided in.</b> On the left, scattered filaments merge pair by pair into ropes, and the ropes into one body. Growing up is gathering strands.</p>
+    <p><b>Frayed out.</b> At death the body comes apart the same way in reverse: the bundle forks, and forks again, into ever finer filaments.</p>
+    <p><b>Braided into things.</b> The scattered strands spiral into three new bodies, mixed with strands from elsewhere. None of the new lives is the old one, and all of them carry some of it.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { $('load').textContent = 'The 3D library did not load. Check the connection and reload.'; }
+else {
+// time runs along x. phases: braid in [0,6], life [6,D], fray [D,D+L1], compost [D+L1,G0], braid into new [G0,G1], new lives [G1,L]
+const L = 40, NX = 401, D = 20, L1 = 7, G0 = 28.5, G1 = 33.5, LV = 8, S = 256, O = 90, TW = .12, SIG = .95;
+const C0 = [0, 0], CJ = [[4.6, -1.2], [-1.2, 5], [-3.8, -3.8]], RJ = [.95, .85, .82], R0 = 1.4;
+let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+let P = [], OUT = [];
+const xOf = i => i * L / (NX - 1);
+function tree() { const off = [], jit = []; for (let k = 1; k <= LV; k++) { off[k] = []; jit[k] = []; for (let g = 0; g < 1 << k; g++) { off[k][g] = [gauss() * SIG, gauss() * SIG]; jit[k][g] = (rnd() - .5) * .6; } } return { off, jit }; }
+const shuffle = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const scalePre = x => .35 + .65 * sm(x / 6), scaleNew = x => .3 + .7 * sm((x - G1) / 6);
+function weave() {
+  const tPre = tree(), tFray = tree(), tGath = tree(), rPre = shuffle(S), rGath = shuffle(S);
+  P = []; OUT = [];
+  for (let s = 0; s < S; s++) {
+    const rho = R0 * Math.sqrt(rnd()), th = rnd() * 2 * Math.PI, j = rGath[s] < 96 ? 0 : rGath[s] < 176 ? 1 : 2, rho2 = RJ[j] * Math.sqrt(rnd()), th2 = rnd() * 2 * Math.PI, wob = rnd() * 6.28;
+    const slot = (c, r, t, sc, x) => [c[0] + r * sc * Math.cos(t + x * TW), c[1] + r * sc * Math.sin(t + x * TW)];
+    const pre = x => { const p = slot(C0, rho, th, scalePre(x), x); for (let k = 1; k <= LV; k++) { const g = rPre[s] >> (LV - k), m = .5 + (LV - k) * .58 + tPre.jit[k][g], w = 1 - sm((x - m + .8) / .8); p[0] += w * tPre.off[k][g][0]; p[1] += w * tPre.off[k][g][1]; } return p; };
+    const fray = x => { const p = slot(C0, rho, th, 1 - .85 * sm((x - D) / 2), x); for (let k = 1; k <= LV; k++) { const g = s >> (LV - k), m = D + (k - 1) * .75 + tFray.jit[k][g], w = sm((x - m) / .8); p[0] += w * tFray.off[k][g][0]; p[1] += w * tFray.off[k][g][1]; } return p; };
+    const gath = x => { const t = sm((x - G0) / (G1 - G0)), c = [C0[0] + (CJ[j][0] - C0[0]) * t, C0[1] + (CJ[j][1] - C0[1]) * t], p = slot(c, rho2, th2, scaleNew(x), x); let ox = 0, oy = 0; for (let k = 1; k <= LV; k++) { const g = rGath[s] >> (LV - k), m = G0 + .5 + (LV - k) * .52 + tGath.jit[k][g], w = 1 - sm((x - m + .8) / .8); ox += w * tGath.off[k][g][0]; oy += w * tGath.off[k][g][1]; } const a = 1.1 * Math.max(0, G1 - x), ca = Math.cos(a), sa = Math.sin(a); p[0] += ox * ca - oy * sa; p[1] += ox * sa + oy * ca; return p; };
+    const arr = new Float32Array(NX * 3);
+    for (let i = 0; i < NX; i++) {
+      const x = xOf(i); let p;
+      if (x <= 6) p = pre(x); else if (x <= D) p = slot(C0, rho, th, 1, x); else if (x <= D + L1) p = fray(x);
+      else if (x < G0) { const a = fray(D + L1), b = gath(G0), t = sm((x - D - L1) / (G0 - D - L1)), w = Math.sin(t * Math.PI) * .5; p = [a[0] + (b[0] - a[0]) * t + w * Math.cos(wob + x), a[1] + (b[1] - a[1]) * t + w * Math.sin(wob + x)]; }
+      else p = gath(x);
+      arr.set([x, p[0], p[1]], i * 3);
+    }
+    P.push({ arr, i0: 0, out: false });
+  }
+  for (let o = 0; o < O; o++) {
+    const j = Math.floor(rnd() * 3), x0 = G1 - 1 + rnd() * (L - 5 - G1 + 1), a0 = rnd() * 2 * Math.PI, r2 = RJ[j] * Math.sqrt(rnd()), th = a0 + 5 * .8 - (x0 + 5) * TW;
+    const arr = new Float32Array(NX * 3), i0 = Math.ceil(x0 / (L / (NX - 1)));
+    for (let i = i0; i < NX; i++) {
+      const x = xOf(i), t = sm((x - x0) / 5), rad = 9 * (1 - t) + r2 * scaleNew(x) * t, ang = x < x0 + 5 ? a0 + (x - x0) * .8 : th + x * TW;
+      arr.set([x, CJ[j][0] + rad * Math.cos(ang), CJ[j][1] + rad * Math.sin(ang)], i * 3);
+    }
+    P.push({ arr, i0, out: true }); OUT.push(P.length - 1);
+  }
+}
+// scene
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 400);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.AmbientLight(0xfff2dc, .55));
+const dl = new THREE.DirectionalLight(0xffffff, .7); dl.position.set(-6, 12, 10); scene.add(dl);
+const GOLD = new THREE.Color(0xf2c14e), SAGE = new THREE.Color(0x9cc4a4);
+const opt = { bodies: true, outside: true, view: 'side' };
+let strandsIn = null, strandsOut = null, hulls = [];
+const hullMat = new THREE.MeshStandardMaterial({ color: 0xbfd8e6, transparent: true, opacity: .13, roughness: .25, side: THREE.DoubleSide, depthWrite: false });
+function tubeX(x0, x1, c, rf) {
+  const n = Math.round((x1 - x0) * 6), m = 32, pos = [], idx = [];
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, r = rf(x); for (let k = 0; k < m; k++) { const a = k / m * 2 * Math.PI; pos.push(x, c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)); } }
+  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const a = i * m + k, b = i * m + (k + 1) % m; idx.push(a, a + m, b, b, a + m, b + m); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g, hullMat);
+}
+function lines(list, colorOf) {
+  const pos = [], col = [];
+  list.forEach((s, n) => { const c = colorOf(n); for (let i = Math.max(1, s.i0 + 1); i < NX; i++) { const a = (i - 1) * 3, b = i * 3; pos.push(s.arr[a], s.arr[a + 1], s.arr[a + 2], s.arr[b], s.arr[b + 1], s.arr[b + 2]); col.push(c.r, c.g, c.b, c.r, c.g, c.b); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .6, depthWrite: false }));
+}
+function build() {
+  [strandsIn, strandsOut, ...hulls].forEach(o => { if (o) { scene.remove(o); o.geometry.dispose(); } });
+  const tint = []; for (let s = 0; s < S; s++) tint.push(GOLD.clone().offsetHSL((rnd() - .5) * .04, 0, (rnd() - .5) * .16));
+  strandsIn = lines(P.filter(s => !s.out), n => tint[n]);
+  strandsOut = lines(P.filter(s => s.out), () => SAGE);
+  hulls = [tubeX(4.6, D + .4, C0, x => R0 * scalePre(x) + .15 - .9 * sm((x - D) / .4))];
+  CJ.forEach((c, j) => hulls.push(tubeX(G1 - .6, L, c, x => RJ[j] * scaleNew(x) + .12)));
+  scene.add(strandsIn, strandsOut, ...hulls); vis();
+}
+const vis = () => { strandsOut.visible = opt.outside; hulls.forEach(h => h.visible = opt.bodies); };
+// plane of now
+const slab = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: .1, side: THREE.DoubleSide, depthWrite: false }));
+slab.rotation.y = Math.PI / 2; scene.add(slab);
+const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(20, 20)), new THREE.LineBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: .55 }));
+rim.rotation.y = Math.PI / 2; scene.add(rim);
+const dotGeo = new THREE.BufferGeometry(); dotGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((S + O) * 3), 3));
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const dots = new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0xffe6a0, size: .28, map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+dots.frustumCulled = false; scene.add(dots);
+let now = 23.2;
+function at(s, x, out) { const f = x / L * (NX - 1), i = Math.min(NX - 2, Math.floor(f)), t = f - i; if (i < s.i0) return false; const a = i * 3, b = a + 3; out[0] = s.arr[a + 1] + (s.arr[b + 1] - s.arr[a + 1]) * t; out[1] = s.arr[a + 2] + (s.arr[b + 2] - s.arr[a + 2]) * t; return true; }
+function phaseOf(x) { return x < 5 ? 'Gathering: filaments braid into a body' : x < D ? 'A life: the strands held together' : x < D + L1 ? 'Death: the body frays into finer forks' : x < G0 ? 'Compost: scattered through the soil' : x < G1 ? 'Braiding into new things' : 'New lives, still gathering strands'; }
+const cut = $('cut'), cx = cut.getContext('2d');
+function update() {
+  slab.position.x = rim.position.x = now;
+  const tp = dotGeo.attributes.position, q = [0, 0]; let k = 0;
+  P.forEach(s => { if ((s.out && !opt.outside) || !at(s, now, q)) return; tp.setXYZ(k++, now, q[0], q[1]); });
+  dotGeo.setDrawRange(0, k); tp.needsUpdate = true;
+  $('nowV').textContent = phaseOf(now).split(':')[0];
+  $('phase').textContent = phaseOf(now);
+  const W = cut.width, H = cut.height, sc = W / 20;
+  cx.fillStyle = '#070605'; cx.fillRect(0, 0, W, H);
+  if (opt.bodies) {
+    cx.strokeStyle = 'rgba(191,216,230,.35)'; cx.lineWidth = 1.5;
+    if (now > 4.6 && now < D + .3) { cx.beginPath(); cx.arc(W / 2 + C0[1] * sc, H / 2 - C0[0] * sc, (R0 * scalePre(now) + .15) * sc, 0, 2 * Math.PI); cx.stroke(); }
+    if (now > G1 - .6) CJ.forEach((c, j) => { cx.beginPath(); cx.arc(W / 2 + c[1] * sc, H / 2 - c[0] * sc, (RJ[j] * scaleNew(now) + .12) * sc, 0, 2 * Math.PI); cx.stroke(); });
+  }
+  P.forEach(s => { if ((s.out && !opt.outside) || !at(s, now, q)) return; cx.fillStyle = s.out ? '#9cc4a4' : '#f2c14e'; cx.beginPath(); cx.arc(W / 2 + q[1] * sc, H / 2 - q[0] * sc, 2.4, 0, 2 * Math.PI); cx.fill(); });
+}
+const views = { side: () => { camera.position.set(L / 2, 9, 40); controls.target.set(L / 2, 0, 0); }, along: () => { camera.position.set(now - 9, 4, 7); controls.target.set(now + 6, 0, 0); } };
+function setView(v) { opt.view = v; views[v](); controls.update(); $('vSide').classList.toggle('on', v === 'side'); $('vAlong').classList.toggle('on', v === 'along'); }
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+ro.observe(stage);
+$('now').addEventListener('input', e => { const old = now; now = e.target.value / 1000 * L; if (opt.view === 'along') { camera.position.x += now - old; controls.target.x += now - old; } update(); });
+$('bodies').addEventListener('change', e => { opt.bodies = e.target.checked; vis(); update(); });
+$('outside').addEventListener('change', e => { opt.outside = e.target.checked; vis(); update(); });
+$('vSide').addEventListener('click', () => setView('side'));
+$('vAlong').addEventListener('click', () => setView('along'));
+$('seed').addEventListener('click', () => { seed = 1 + Math.floor(Math.random() * 2e9); weave(); build(); update(); });
+let playing = false, last = 0;
+$('play').addEventListener('click', () => { playing = !playing; $('play').classList.toggle('on', playing); $('play').textContent = playing ? 'Pause' : 'Play'; if (playing && now >= L - .01) now = 0; });
+setTimeout(() => {
+  weave(); build(); update(); setView('side'); $('load').hidden = true;
+  const loop = ts => {
+    if (playing) {
+      const old = now; now = Math.min(L, now + Math.min(50, ts - last) / 1000 * 2.6);
+      if (opt.view === 'along') { camera.position.x += now - old; controls.target.x += now - old; }
+      $('now').value = Math.round(now / L * 1000); update();
+      if (now >= L) { playing = false; $('play').classList.remove('on'); $('play').textContent = 'Play'; }
+    }
+    last = ts; controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}, 30);
+}
+}
+</script>

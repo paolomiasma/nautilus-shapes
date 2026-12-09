@@ -13,6 +13,7 @@ Live site: https://paolomiasma.github.io/nautilus-shapes/
 | [Orbit noodle](orbit-noodle.html) | The planet orbiting its star, its trail ringing the sun, life wound around it. |
 | [Galaxy noodle](galaxy-noodle.html) | The sun's trail around the galactic center, with the planet and life coiled around it. |
 | [Merger noodle](merger-noodle.html) | Milky Way and Andromeda braiding and fusing, with tidal tails fraying off. |
+| [Compost noodle](compost-noodle.html) | Disintegration and reintegration: a body frays into filaments that braid into new bodies. |
 
 Each page is a single HTML file using [three.js](https://threejs.org/) r128 from a CDN. Open it in a browser; no build step.
 
