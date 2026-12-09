@@ -210,7 +210,7 @@ function update() {
   }
   P.forEach(s => { if ((s.out && !opt.outside) || !at(s, now, q)) return; cx.fillStyle = s.out ? '#9cc4a4' : '#f2c14e'; cx.beginPath(); cx.arc(W / 2 + q[1] * sc, H / 2 - q[0] * sc, 2.4, 0, 2 * Math.PI); cx.fill(); });
 }
-const views = { side: () => { camera.position.set(L / 2, 10, 62); controls.target.set(L / 2, 0, 0); }, along: () => { camera.position.set(now - 9, 4, 7); controls.target.set(now + 6, 0, 0); } };
+const views = { side: () => { camera.position.set(L / 2, 8, 47); controls.target.set(L / 2, 0, 0); }, along: () => { camera.position.set(now - 9, 4, 7); controls.target.set(now + 6, 0, 0); } };
 function setView(v) { opt.view = v; views[v](); controls.update(); $('vSide').classList.toggle('on', v === 'side'); $('vAlong').classList.toggle('on', v === 'along'); }
 const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
 ro.observe(stage);
