@@ -229,7 +229,7 @@ function drawSlice(f0, f1, t) {
   const o0 = (f0 * NT + SUN) * 3, o1 = (f1 * NT + SUN) * 3;
   sx.fillStyle = '#f2c14e'; sx.beginPath(); sx.arc(W / 2 + (pos[o0] + (pos[o1] - pos[o0]) * t) * S, H / 2 + (pos[o0 + 2] + (pos[o1 + 2] - pos[o0 + 2]) * t) * S, 5, 0, 2 * Math.PI); sx.fill();
 }
-const resetView = () => { if (opt.height) { camera.position.set(17, 8, 24); controls.target.set(0, 0, 0); } else { camera.position.set(0, 11, 9); controls.target.set(0, 0, 0); } controls.update(); };
+const resetView = () => { if (opt.height) { const y = hOf(now) * .6 - 2; controls.target.set(0, y, 0); camera.position.set(20, y + 9, 27); } else { camera.position.set(0, 11, 9); controls.target.set(0, 0, 0); } controls.update(); };
 const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
 ro.observe(stage);
 $('now').addEventListener('input', e => { now = e.target.value / 1000 * (F - 1); update(); });
