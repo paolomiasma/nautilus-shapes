@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<p style="margin:0;padding:10px max(5vw,16px) 0;background:#0b111c;font:14px Inter,system-ui,sans-serif"><a href="./" style="color:#9fb0c6">← All shapes</a></p>
+<title>The Merger Noodle</title>
+<meta name="claude:search" content="An interactive 3D model of the Milky Way and Andromeda galaxies falling together, passing close, swinging apart and merging, with time as height so the two galaxy noodles braid and fuse into one, while stars fray off into tidal-tail filaments. A gold thread marks a sun-like star. A flat top-down view shows the slice at now. Dark space scene with pale blue and warm amber galaxies.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, hushed and luminous
+   IDEA galaxies grow by fusing: two noodles braid and become one, fraying filaments as they do
+   PICTURE two star-cloud noodles rising through time, wrapping around each other, merging; tidal tails as fine threads; one gold thread for our sun
+   COLOUR deep space ground, pale blue Milky Way, warm amber Andromeda, gold for the sun
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: 3D left ~2/3, slice view + controls right; phone: title, 3D, controls, slice */
+:root{color-scheme:dark;--bg:#05070d;--panel:#10161f;--edge:#232f44;--ink:#e8eef6;--soft:#9fb0c6;--mw:#a9c8ff;--and:#ffc08a;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 18px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.stage{position:relative;height:clamp(380px,74vh,760px);border-radius:14px;background:radial-gradient(ellipse at 50% 50%,#0c1322,#03050a 75%);border:1px solid var(--edge);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.card h2{font:600 18px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 4px}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.phase{font:600 20px/1.2 "Space Grotesk",system-ui,sans-serif;color:var(--gold);margin:2px 0 6px}
+.slice{width:100%;aspect-ratio:1;display:block;margin-top:10px;border-radius:10px;background:#03050a}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--soft)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+label.row{display:block;margin-top:4px;font-size:14px}
+label.row span{display:flex;justify-content:space-between;gap:8px}
+label.row b{font-weight:500;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tog{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--edge);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
+.tog input{accent-color:var(--mw);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:#1a2435;border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--mw)}
+button:focus-visible,.tog:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:20px;color:var(--soft);font-size:15px}
+.notes b{color:var(--ink);font-weight:500}
+.small{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+
+<div class="band">
+  <h1>The merger noodle</h1>
+  <p class="lede">Galaxies mostly grow by fusing, not by splitting. Here the Milky Way and Andromeda fall together, pass close, swing apart, fall back and become one. With time as height, their two noodles braid around each other and fuse, and the stars that get flung out fray into long filaments.</p>
+  <div class="grid">
+    <div class="stage" id="stage"><div class="load" id="load">Running the gravity…</div><div class="hint">Drag to turn · scroll or pinch to zoom</div></div>
+    <div class="side">
+      <div class="card">
+        <label class="row" for="now"><span>Now <b id="nowV"></b></span>
+          <input type="range" id="now" min="0" max="1000" value="420"></label>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="height" checked> Time as height</label>
+          <label class="tog"><input type="checkbox" id="lines" checked> Star threads</label>
+        </div>
+        <div class="btns">
+          <button id="play">Play</button>
+          <button id="view">Reset view</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>The slice at now</h2>
+        <div class="phase" id="phase"></div>
+        <p>Looking down on both galaxies at this moment, the way a single now sees them.</p>
+        <canvas class="slice" id="slice" width="520" height="520"></canvas>
+        <div class="key"><span><i style="background:var(--mw)"></i>Milky Way</span><span><i style="background:var(--and)"></i>Andromeda</span><span><i style="background:var(--gold)"></i>a sun-like star</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b>The braid.</b> Each galaxy's center is a glass noodle. They spiral around each other on each pass, a little closer every time, until they fuse into one thicker noodle.</p>
+    <p><b>The fraying.</b> Close passes fling stars out into long tidal tails. In the noodle picture, those are fine filaments peeling off the main shape, some falling back in later.</p>
+    <p><b>The gold thread.</b> One star at about the sun's distance from the center. Watch where it ends up: in the real merger, the sun could be thrown far out.</p>
+    <p><b>Honest caveats.</b> Distances and times are squeezed so the whole story fits. Real separation is about 2.5 million light-years and recent studies give the merger roughly even odds within 10 billion years. This shows the merging version.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { $('load').textContent = 'The 3D library did not load. Check the connection and reload.'; }
+else {
+const V = THREE.Vector3;
+// gravity: two softened cores with friction (so they merge) and test-particle stars
+const M = [1, 1.4], MT = 2.4, EPS = .35, DT = .01, STEPS = 4200, EVERY = 12, F = STEPS / EVERY + 1;
+const K0 = .1, RF = 1.2, VIN = .2, VT = .32, D0 = 8;
+const NS = [1500, 1900], RD = [1.6, 2.0], LIFT = 26, YS = .35, NL = 260;
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+const NT = NS[0] + NS[1];
+const core = [new Float32Array(F * 3), new Float32Array(F * 3)], sep = new Float32Array(F);
+const pos = new Float32Array(F * NT * 3), gal = new Uint8Array(NT);
+let SUN = 0;
+function simulate() {
+  const c = [{ p: new V(-D0 / 2, 0, 0), v: new V(VIN * M[1] / MT, 0, -VT * M[1] / MT) }, { p: new V(D0 / 2, 0, 0), v: new V(-VIN * M[0] / MT, 0, VT * M[0] / MT) }];
+  const n = [new V(0, -1, 0).applyAxisAngle(new V(1, 0, 0), .45), new V(0, 1, 0).applyAxisAngle(new V(0, 0, 1), 1.05)];
+  const sp = new Float32Array(NT * 3), sv = new Float32Array(NT * 3);
+  let i = 0, best = 9;
+  for (let g = 0; g < 2; g++) {
+    const e1 = new V(1, 0, 0).sub(n[g].clone().multiplyScalar(n[g].x)).normalize(), e2 = new V().crossVectors(n[g], e1);
+    for (let k = 0; k < NS[g]; k++, i++) {
+      const r = .22 + (RD[g] - .22) * Math.pow(rnd(), .85), ph = rnd() * 2 * Math.PI, vc = Math.sqrt(M[g] * r * r / Math.pow(r * r + EPS * EPS, 1.5));
+      const p = e1.clone().multiplyScalar(r * Math.cos(ph)).add(e2.clone().multiplyScalar(r * Math.sin(ph))).add(n[g].clone().multiplyScalar(gauss() * .04)).add(c[g].p);
+      const v = e1.clone().multiplyScalar(-vc * Math.sin(ph)).add(e2.clone().multiplyScalar(vc * Math.cos(ph))).add(c[g].v);
+      sp.set([p.x, p.y, p.z], i * 3); sv.set([v.x, v.y, v.z], i * 3); gal[i] = g;
+      if (g === 0 && Math.abs(r - 1.0) < best) { best = Math.abs(r - 1.0); SUN = i; }
+    }
+  }
+  for (let s = 0, f = 0; s <= STEPS; s++) {
+    if (s % EVERY === 0) {
+      for (let g = 0; g < 2; g++) core[g].set([c[g].p.x, c[g].p.y, c[g].p.z], f * 3);
+      sep[f] = c[0].p.distanceTo(c[1].p); pos.set(sp, f * NT * 3); f++;
+    }
+    const d = c[1].p.clone().sub(c[0].p), r2 = d.lengthSq(), inv = 1 / Math.pow(r2 + EPS * EPS, 1.5), k = K0 / (1 + r2 / (RF * RF)), rv = c[1].v.clone().sub(c[0].v);
+    c[0].v.add(d.clone().multiplyScalar(M[1] * inv).add(rv.clone().multiplyScalar(k * M[1] / MT)).multiplyScalar(DT));
+    c[1].v.add(d.clone().multiplyScalar(-M[0] * inv).add(rv.clone().multiplyScalar(-k * M[0] / MT)).multiplyScalar(DT));
+    c[0].p.addScaledVector(c[0].v, DT); c[1].p.addScaledVector(c[1].v, DT);
+    const ax = c[0].p.x, ay = c[0].p.y, az = c[0].p.z, bx = c[1].p.x, by = c[1].p.y, bz = c[1].p.z;
+    for (let j = 0; j < NT; j++) {
+      const o = j * 3, x = sp[o], y = sp[o + 1], z = sp[o + 2];
+      let dx = ax - x, dy = ay - y, dz = az - z, q = dx * dx + dy * dy + dz * dz + EPS * EPS, a = M[0] / (q * Math.sqrt(q));
+      let gx = dx * a, gy = dy * a, gz = dz * a;
+      dx = bx - x; dy = by - y; dz = bz - z; q = dx * dx + dy * dy + dz * dz + EPS * EPS; a = M[1] / (q * Math.sqrt(q));
+      gx += dx * a; gy += dy * a; gz += dz * a;
+      sv[o] += gx * DT; sv[o + 1] += gy * DT; sv[o + 2] += gz * DT;
+      sp[o] += sv[o] * DT; sp[o + 1] += sv[o + 1] * DT; sp[o + 2] += sv[o + 2] * DT;
+    }
+  }
+}
+// phases of the story, read from the separation
+const PH = new Array(F);
+function phases() {
+  let mins = 0, merged = -1;
+  for (let f = F - 1; f >= 0; f--) { if (sep[f] > 1.1) { merged = f + 1; break; } }
+  for (let f = 0; f < F; f++) {
+    if (f > 0 && f < F - 1 && sep[f] < sep[f - 1] && sep[f] <= sep[f + 1]) mins++;
+    const falling = f < F - 1 && sep[f + 1] < sep[f];
+    PH[f] = f >= merged ? 'One galaxy now' : mins === 0 ? 'Falling together' : sep[f] < 1.8 ? 'Close pass' : mins === 1 && !falling ? 'Swinging apart' : falling ? 'Falling back in' : 'Swinging apart';
+  }
+}
+// scene
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, .05, 500);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.AmbientLight(0xb8c6e0, .7));
+const dl = new THREE.DirectionalLight(0xffffff, .6); dl.position.set(5, 10, 7); scene.add(dl);
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const COL = [new THREE.Color(0xa9c8ff), new THREE.Color(0xffc08a)], GOLD = new THREE.Color(0xf2c14e);
+const opt = { height: true, lines: true };
+let now = 0;
+const hOf = f => opt.height ? f / (F - 1) * LIFT - LIFT / 2 : 0;
+const yOf = (y, f) => opt.height ? hOf(f) + y * YS : y;
+// stars at now
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NT * 3), 3));
+const cols = new Float32Array(NT * 3);
+starGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: .1, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+stars.frustumCulled = false; scene.add(stars);
+const sunDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xf2c14e, depthWrite: false, blending: THREE.AdditiveBlending })); sunDot.scale.set(.45, .45, 1); scene.add(sunDot);
+const coreGlow = [0, 1].map(g => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: COL[g], depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.set(1.6, 1.6, 1); scene.add(s); return s; });
+// noodles and threads
+const tubeMat = [0, 1].map(g => new THREE.MeshStandardMaterial({ color: COL[g], emissive: COL[g].clone().multiplyScalar(.25), transparent: true, opacity: .38, roughness: .3, depthWrite: false }));
+let tubes = [], threads = [], sunLine = null, picks = [];
+function corePt(g, f) { const o = f * 3; return new V(core[g][o], yOf(core[g][o + 1], f), core[g][o + 2]); }
+function starPt(j, f, out) { const o = (f * NT + j) * 3; return out.set(pos[o], yOf(pos[o + 1], f), pos[o + 2]); }
+function buildLines() {
+  threads.forEach(l => { scene.remove(l); l.geometry.dispose(); }); threads = [];
+  if (sunLine) { scene.remove(sunLine); sunLine.geometry.dispose(); }
+  const tmp = new V();
+  const mk = (j, mat) => { const a = new Float32Array(F * 3); for (let f = 0; f < F; f++) { starPt(j, f, tmp); a.set([tmp.x, tmp.y, tmp.z], f * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const l = new THREE.Line(g, mat); l.frustumCulled = false; scene.add(l); return l; };
+  const mats = [0, 1].map(g => new THREE.LineBasicMaterial({ color: COL[g], transparent: true, opacity: .16, depthWrite: false }));
+  threads = picks.map(j => mk(j, mats[gal[j]]));
+  sunLine = mk(SUN, new THREE.LineBasicMaterial({ color: 0xf2c14e }));
+}
+function update() {
+  const f0 = Math.floor(now), f1 = Math.min(F - 1, f0 + 1), t = now - f0;
+  tubes.forEach(m => { scene.remove(m); m.geometry.dispose(); }); tubes = [];
+  if (opt.height && now > .5) {
+    for (let g = 0; g < 2; g++) {
+      const c = new THREE.Curve(); c.getPoint = (u, out = new V()) => { const ff = u * now, a = Math.floor(ff), b = Math.min(F - 1, a + 1); return out.copy(corePt(g, a).lerp(corePt(g, b), ff - a)); };
+      const m = new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(4, Math.round(now * 1.5)), .32 + .1 * g, 16, false), tubeMat[g]); scene.add(m); tubes.push(m);
+    }
+  }
+  const P = starGeo.attributes.position, a = new V(), b = new V();
+  for (let j = 0; j < NT; j++) { starPt(j, f0, a); starPt(j, f1, b); a.lerp(b, t); P.setXYZ(j, a.x, a.y, a.z); }
+  P.needsUpdate = true;
+  starPt(SUN, f0, a); starPt(SUN, f1, b); sunDot.position.copy(a.lerp(b, t));
+  for (let g = 0; g < 2; g++) coreGlow[g].position.copy(corePt(g, f0).lerp(corePt(g, f1), t));
+  const trail = opt.height ? 0 : 30;
+  threads.concat([sunLine]).forEach(l => { const s = Math.max(0, f1 - trail); l.geometry.setDrawRange(trail ? s : 0, (trail ? f1 - s : f1) + 1); l.visible = (opt.lines || l === sunLine) && f1 > 0; });
+  const gyr = now / (F - 1) * 8;
+  $('nowV').textContent = 'about ' + gyr.toFixed(1) + ' billion years from now';
+  $('phase').textContent = PH[f0];
+  drawSlice(f0, f1, t);
+}
+const sl = $('slice'), sx = sl.getContext('2d');
+function drawSlice(f0, f1, t) {
+  const W = sl.width, H = sl.height, S = W / 13;
+  sx.fillStyle = '#03050a'; sx.fillRect(0, 0, W, H);
+  sx.globalCompositeOperation = 'lighter';
+  const fill = ['rgba(169,200,255,.55)', 'rgba(255,192,138,.55)'];
+  for (let g = 0; g < 2; g++) {
+    sx.fillStyle = fill[g];
+    for (let j = 0; j < NT; j++) { if (gal[j] !== g) continue; const o0 = (f0 * NT + j) * 3, o1 = (f1 * NT + j) * 3, x = pos[o0] + (pos[o1] - pos[o0]) * t, z = pos[o0 + 2] + (pos[o1 + 2] - pos[o0 + 2]) * t; sx.fillRect(W / 2 + x * S - 1, H / 2 + z * S - 1, 2, 2); }
+  }
+  sx.globalCompositeOperation = 'source-over';
+  const o0 = (f0 * NT + SUN) * 3, o1 = (f1 * NT + SUN) * 3;
+  sx.fillStyle = '#f2c14e'; sx.beginPath(); sx.arc(W / 2 + (pos[o0] + (pos[o1] - pos[o0]) * t) * S, H / 2 + (pos[o0 + 2] + (pos[o1 + 2] - pos[o0 + 2]) * t) * S, 5, 0, 2 * Math.PI); sx.fill();
+}
+const resetView = () => { if (opt.height) { camera.position.set(17, 8, 24); controls.target.set(0, 0, 0); } else { camera.position.set(0, 11, 9); controls.target.set(0, 0, 0); } controls.update(); };
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+ro.observe(stage);
+$('now').addEventListener('input', e => { now = e.target.value / 1000 * (F - 1); update(); });
+$('height').addEventListener('change', e => { opt.height = e.target.checked; buildLines(); update(); resetView(); });
+$('lines').addEventListener('change', e => { opt.lines = e.target.checked; update(); });
+$('view').addEventListener('click', resetView);
+let playing = false, last = 0;
+$('play').addEventListener('click', () => { playing = !playing; $('play').classList.toggle('on', playing); $('play').textContent = playing ? 'Pause' : 'Play'; if (playing && now >= F - 1) now = 0; });
+setTimeout(() => {
+  simulate(); phases();
+  for (let j = 0; j < NT; j++) { const c = COL[gal[j]]; cols.set([c.r, c.g, c.b], j * 3); }
+  for (let k = 0; k < NL; k++) picks.push(Math.floor(rnd() * NT));
+  now = .42 * (F - 1); buildLines(); update(); resetView(); $('load').hidden = true;
+  const loop = ts => {
+    if (playing) {
+      now = Math.min(F - 1, now + Math.min(50, ts - last) / 1000 * 22);
+      $('now').value = Math.round(now / (F - 1) * 1000); update();
+      if (now >= F - 1) { playing = false; $('play').classList.remove('on'); $('play').textContent = 'Play'; }
+    }
+    last = ts; controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}, 30);
+}
+}
+</script>

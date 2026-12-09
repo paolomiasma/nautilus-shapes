@@ -12,6 +12,7 @@ Live site: https://paolomiasma.github.io/nautilus-shapes/
 | [Planet noodle](planet-noodle.html) | All life from one point, spreading over a sphere like a slime mold. |
 | [Orbit noodle](orbit-noodle.html) | The planet orbiting its star, its trail ringing the sun, life wound around it. |
 | [Galaxy noodle](galaxy-noodle.html) | The sun's trail around the galactic center, with the planet and life coiled around it. |
+| [Merger noodle](merger-noodle.html) | Milky Way and Andromeda braiding and fusing, with tidal tails fraying off. |
 
 Each page is a single HTML file using [three.js](https://threejs.org/) r128 from a CDN. Open it in a browser; no build step.
 
