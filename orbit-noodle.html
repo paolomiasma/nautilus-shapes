@@ -144,7 +144,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-const wholeView = () => { opt.follow = false; $('follow').checked = false; camera.position.set(0, 15, 23); controls.target.set(0, 0, 0); controls.update(); };
+const wholeView = () => { opt.follow = false; $('follow').checked = false; camera.position.set(0, 18, 28); controls.target.set(0, 0, 0); controls.update(); };
 wholeView();
 scene.add(new THREE.AmbientLight(0x8fa6c8, .35));
 scene.add(new THREE.PointLight(0xfff1d0, 1.6, 0, 0));
