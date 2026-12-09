@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<p style="margin:0;padding:10px max(5vw,16px) 0;background:#0b111c;font:14px Inter,system-ui,sans-serif"><a href="./" style="color:#9fb0c6">← All shapes</a></p>
+<title>The Orbit Noodle</title>
+<meta name="claude:search" content="An interactive 3D model of a spinning planet orbiting a star, leaving its own glass noodle ringing the sun, while a branching slime-mold network of life grows over its turning surface. Each lineage's path through time winds as a thread around the planet's trail. Toggle time as height to stretch the ring into a spiral. Dark space scene with a glowing sun, glass teal trail and gold threads.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, hushed and luminous
+   IDEA the planet is a noodle too: its trail around the sun, with every lineage wound onto it as a thread
+   PICTURE sun, spinning planet with growing life network, translucent trail tube ringing the sun, gold threads on it
+   COLOUR deep space ground, warm sun, glass teal trail, gold for life
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: 3D left ~2/3, map + controls right; phone: title, 3D, controls, map */
+:root{color-scheme:dark;--bg:#070b14;--panel:#111827;--edge:#24324a;--ink:#e8eef6;--soft:#9fb0c6;--glass:#7fd6d0;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 18px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.stage{position:relative;height:clamp(380px,70vh,720px);border-radius:14px;background:radial-gradient(ellipse at 50% 50%,#101a2e,#05080f 75%);border:1px solid var(--edge);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.card h2{font:600 18px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 4px}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.eye{width:100%;aspect-ratio:2/1;display:block;margin-top:10px;border-radius:10px;background:#05080f}
+label.row{display:block;margin-top:14px;font-size:14px}
+label.row span{display:flex;justify-content:space-between;gap:8px}
+label.row b{font-weight:500;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tog{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--edge);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
+.tog input{accent-color:var(--glass);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:#1b2638;border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--glass)}
+button:focus-visible,.tog:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+button.on{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:20px;color:var(--soft);font-size:15px}
+.notes b{color:var(--ink);font-weight:500}
+.small{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+
+<div class="band">
+  <h1>The orbit noodle</h1>
+  <p class="lede">The planet is a noodle too. As it spins and circles its star, it sweeps out a glass trail that rings the sun. Life grows over the turning surface like a slime mold, and every lineage's path through time winds around that trail as a gold thread.</p>
+  <div class="grid">
+    <div class="stage" id="stage"><div class="load" id="load">Lighting the sun…</div><div class="hint">Drag to turn · scroll or pinch to zoom</div></div>
+    <div class="side">
+      <div class="card">
+        <h2>Life on the planet, now</h2>
+        <p id="eyeCap"></p>
+        <canvas class="eye" id="eye" width="520" height="260"></canvas>
+      </div>
+      <div class="card">
+        <label class="row" for="now"><span>Now <b id="nowV"></b></span>
+          <input type="range" id="now" min="0" max="3000" value="1900"></label>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="threads" checked> Life threads</label>
+          <label class="tog"><input type="checkbox" id="height"> Time as height</label>
+          <label class="tog"><input type="checkbox" id="follow"> Follow the planet</label>
+        </div>
+        <div class="btns">
+          <button id="play">Play the orbit</button>
+          <button id="whole">Whole orbit</button>
+          <button id="seed">Grow different life</button>
+        </div>
+        <p class="small">Not to scale: one orbit holds all of life's story here, and the planet spins 20 times per orbit so you can see the threads wind.</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b>The ring.</b> Everywhere the planet has been is still part of its shape. Its trail is a tube as thick as the planet, closing into a ring once the orbit is complete.</p>
+    <p><b>The threads.</b> A lineage that sits still on the ground still traces a spiral, because the ground spins and orbits. The tree of life is wound onto the planet's noodle.</p>
+    <p><b>Time as height.</b> Lift time out of the orbit's plane and the ring opens into a spiral, the same nautilus curve the whole project is named for.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+if (!window.THREE) { $('load').textContent = 'The 3D library did not load. Check the connection and reload.'; }
+else {
+const N = 300, DS = .055, CAP = 64, GW = 96, GH = 48, SIMR = 5;
+const RO = 10, RP = 1.3, SPINS = 20, TILT = .41, DT = .25, LIFT = 14;
+const opt = { threads: true, height: false, follow: false };
+const V = THREE.Vector3;
+// slime-mold life on the unit sphere (same rules as the planet noodle)
+let seed = 11, branches = [];
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+function rot(h, p, a) { return h.clone().multiplyScalar(Math.cos(a)).add(new V().crossVectors(p, h).multiplyScalar(Math.sin(a))); }
+function grow() {
+  const grid = new Float32Array(GW * GH), cell = p => { const gx = Math.floor((Math.atan2(p.z, p.x) + Math.PI) / (2 * Math.PI) * GW) % GW, gy = Math.min(GH - 1, Math.floor((Math.asin(Math.max(-1, Math.min(1, p.y))) + Math.PI / 2) / Math.PI * GH)); return gy * GW + gx; };
+  const expo = m => -m * Math.log(1 - rnd() * .999);
+  const dens = q => { const i = cell(q), gx = i % GW, gy = (i - gx) / GW; let t = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const y = gy + dy; if (y >= 0 && y < GH) t += grid[y * GW + (gx + dx + GW) % GW]; } return t; };
+  branches = [];
+  const make = (s0, p, h) => { const b = { s0, s1: N, P: [p.clone()], H: [h.clone()], alive: true, turn: 0, turnLeft: 0, next: s0 + 4 + expo(18) }; branches.push(b); return b; };
+  for (let k = 0; k < 5; k++) { const a = k / 5 * 2 * Math.PI + rnd() * .4; make(0, new V(0, 1, 0), new V(Math.cos(a), 0, Math.sin(a))).next = 8 + expo(20); }
+  for (let s = 1; s <= N; s++) {
+    for (const b of branches.filter(b => b.alive)) {
+      if (!b.alive) continue;
+      const p = b.P[b.P.length - 1]; let h = b.H[b.H.length - 1], a = (rnd() - .5) * .42;
+      if (b.turnLeft > 0) { a += b.turn; b.turnLeft--; }
+      const look = d => dens(p.clone().add(rot(h, p, d).multiplyScalar(.9 / SIMR)).normalize());
+      const l = look(-.6), c = look(0), r = look(.6);
+      if (Math.min(l, r) < c) a += (l < r ? -1 : 1) * .2;
+      h = rot(h, p, a);
+      const q = p.clone().add(h.clone().multiplyScalar(DS / SIMR)).normalize();
+      h = h.sub(q.clone().multiplyScalar(h.dot(q))).normalize();
+      grid[cell(q)] += .18;
+      b.P.push(q); b.H.push(h);
+      const nLive = branches.filter(x => x.alive).length;
+      if (s >= b.next && nLive < CAP) {
+        const ang = (rnd() < .5 ? -1 : 1) * (.7 + rnd() * .7), kid = make(s, q, h);
+        kid.turn = ang / 9; kid.turnLeft = 9; b.turn = -ang * .35 / 9; b.turnLeft = 9;
+        b.next = s + 5 + expo(24); kid.next = s + 5 + expo(24);
+      } else if (nLive > 6 && (rnd() < .0012 || (dens(q) > 4 && rnd() < .03))) { b.alive = false; b.s1 = s; }
+    }
+  }
+}
+// motion: orbit around the sun, spin about a tilted axis
+const orbitPos = T => { const a = T / N * 2 * Math.PI; return new V(RO * Math.cos(a), opt.height ? (T / N - .5) * LIFT : 0, -RO * Math.sin(a)); };
+const tiltM = new THREE.Matrix4().makeRotationZ(TILT);
+const spinM = T => tiltM.clone().multiply(new THREE.Matrix4().makeRotationY(T / N * SPINS * 2 * Math.PI));
+const pAt = (b, T) => { const i = Math.max(0, Math.min(b.P.length - 1.001, T - b.s0)), i0 = Math.floor(i), f = i - i0; return b.P[i0].clone().lerp(b.P[Math.min(b.P.length - 1, i0 + 1)], f).normalize(); };
+// scene
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const wholeView = () => { opt.follow = false; $('follow').checked = false; camera.position.set(0, 15, 23); controls.target.set(0, 0, 0); controls.update(); };
+wholeView();
+scene.add(new THREE.AmbientLight(0x8fa6c8, .35));
+scene.add(new THREE.PointLight(0xfff1d0, 1.6, 0, 0));
+const sun = new THREE.Mesh(new THREE.SphereGeometry(1.7, 48, 32), new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,220,140,1)'); r.addColorStop(.25, 'rgba(255,190,90,.55)'); r.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+glow.scale.set(9, 9, 1);
+scene.add(sun, glow);
+{ const p = []; for (let i = 0; i < 900; i++) { const v = new V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(120 + rnd() * 60); p.push(v.x, v.y, v.z); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb0c6, size: .5, sizeAttenuation: true }))); seed = 11; }
+const planet = new THREE.Group();
+planet.add(new THREE.Mesh(new THREE.SphereGeometry(RP, 64, 48), new THREE.MeshStandardMaterial({ color: 0x1c3d63, roughness: .75, metalness: .05 })));
+scene.add(planet);
+const trailMat = new THREE.MeshStandardMaterial({ color: 0x7fd6d0, transparent: true, opacity: .16, roughness: .2, side: THREE.DoubleSide, depthWrite: false });
+const tailCap = new THREE.Mesh(new THREE.SphereGeometry(RP, 32, 24), trailMat);
+scene.add(tailCap);
+let trail = null;
+const threadMat = new THREE.LineBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: .75 });
+const netMat = new THREE.LineBasicMaterial({ color: 0xffe2a0 });
+let threads = [], nets = [], tips = null;
+const state = { now: 190 };
+function clear(list, parent) { list.forEach(o => { parent.remove(o); o.geometry.dispose(); }); return []; }
+function buildThreads() {
+  threads = clear(threads, scene);
+  branches.forEach(b => {
+    const n = Math.floor((b.s1 - b.s0) / DT) + 1, arr = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { const T = b.s0 + k * DT, w = pAt(b, T).multiplyScalar(RP * 1.015).applyMatrix4(spinM(T)).add(orbitPos(T)); arr.set([w.x, w.y, w.z], k * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const line = new THREE.Line(g, threadMat); line.userData = { b, n }; threads.push(line); scene.add(line);
+  });
+}
+function buildNets() {
+  nets = clear(nets, planet);
+  branches.forEach(b => {
+    const arr = new Float32Array(b.P.length * 3); b.P.forEach((p, k) => arr.set([p.x * RP * 1.012, p.y * RP * 1.012, p.z * RP * 1.012], k * 3));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const line = new THREE.Line(g, netMat); line.userData = { b }; nets.push(line); planet.add(line);
+  });
+  if (tips) { planet.remove(tips); tips.geometry.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(CAP * 6 * 3), 3));
+  tips = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf2c14e, size: .09 })); planet.add(tips);
+}
+function update() {
+  const T = state.now, op = orbitPos(T);
+  planet.position.copy(op); planet.setRotationFromMatrix(spinM(T));
+  if (trail) { scene.remove(trail); trail.geometry.dispose(); trail = null; }
+  if (T > .5) {
+    const curve = new THREE.Curve(); curve.getPoint = (t, out = new V()) => out.copy(orbitPos(t * T));
+    trail = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, Math.round(T * 1.3)), RP, 28, false), trailMat); scene.add(trail);
+  }
+  tailCap.position.copy(orbitPos(0)); tailCap.visible = T > .5;
+  threads.forEach(l => { const { b, n } = l.userData, c = Math.max(0, Math.min(n, Math.floor((T - b.s0) / DT) + 1)); l.geometry.setDrawRange(0, c); l.visible = opt.threads && c > 1; });
+  nets.forEach(l => { const b = l.userData.b, c = Math.max(0, Math.min(b.P.length, Math.floor(T - b.s0) + 1)); l.geometry.setDrawRange(0, c); l.visible = c > 1; });
+  const tp = tips.geometry.attributes.position; let k = 0;
+  branches.forEach(b => { if (T >= b.s0 && T <= b.s1 && k < tp.count) { const p = pAt(b, T).multiplyScalar(RP * 1.02); tp.setXYZ(k++, p.x, p.y, p.z); } });
+  tips.geometry.setDrawRange(0, k); tp.needsUpdate = true;
+  const u = T / N;
+  $('nowV').textContent = Math.round(u * 100) + '% of the orbit · ' + (u < .36 ? 'single cells' : u < .64 ? 'colonies' : 'bodies');
+  drawEye(k);
+}
+const eye = $('eye'), ex = eye.getContext('2d');
+const mapXY = p => [(Math.atan2(p.z, p.x) + Math.PI) / (2 * Math.PI) * eye.width, (1 - (Math.asin(Math.max(-1, Math.min(1, p.y))) + Math.PI / 2) / Math.PI) * eye.height];
+function drawEye(count) {
+  const W = eye.width, H = eye.height, T = state.now;
+  ex.clearRect(0, 0, W, H);
+  ex.strokeStyle = 'rgba(127,214,208,.45)'; ex.lineWidth = 1.2;
+  branches.forEach(b => { const last = Math.min(b.P.length - 1, Math.floor(T - b.s0)); if (last < 1) return; let prev = null; ex.beginPath(); for (let i = 0; i <= last; i++) { const [x, y] = mapXY(b.P[i]); if (prev && Math.abs(x - prev[0]) < W / 2) ex.lineTo(x, y); else ex.moveTo(x, y); prev = [x, y]; } ex.stroke(); });
+  ex.fillStyle = '#f2c14e';
+  branches.forEach(b => { if (T < b.s0 || T > b.s1) return; const [x, y] = mapXY(pAt(b, T)); ex.beginPath(); ex.arc(x, y, 3, 0, 2 * Math.PI); ex.fill(); });
+  const spins = Math.floor(T / N * SPINS);
+  $('eyeCap').textContent = count + (count === 1 ? ' lineage' : ' lineages') + ' alive · ' + spins + (spins === 1 ? ' spin' : ' spins') + ' so far. Flat map of the planet, pole at top.';
+}
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+ro.observe(stage);
+$('now').addEventListener('input', e => { state.now = e.target.value / 10; update(); });
+$('threads').addEventListener('change', e => { opt.threads = e.target.checked; update(); });
+$('height').addEventListener('change', e => { opt.height = e.target.checked; buildThreads(); update(); });
+$('follow').addEventListener('change', e => { opt.follow = e.target.checked; if (opt.follow) { camera.position.copy(planet.position).add(new V(3.2, 2.6, 5.2)); controls.target.copy(planet.position); } else wholeView(); });
+$('whole').addEventListener('click', wholeView);
+$('seed').addEventListener('click', () => { seed = 1 + Math.floor(Math.random() * 2e9); grow(); buildThreads(); buildNets(); update(); });
+let playing = false, last = 0;
+$('play').addEventListener('click', () => { playing = !playing; $('play').classList.toggle('on', playing); $('play').textContent = playing ? 'Pause' : 'Play the orbit'; if (playing && state.now >= N) state.now = 0; });
+setTimeout(() => {
+  grow(); buildThreads(); buildNets(); update(); $('load').hidden = true;
+  const prevT = new V();
+  const loop = ts => {
+    if (playing) {
+      state.now = Math.min(N, state.now + Math.min(50, ts - last) / 1000 * 7);
+      $('now').value = Math.round(state.now * 10); update();
+      if (state.now >= N) { playing = false; $('play').classList.remove('on'); $('play').textContent = 'Play the orbit'; }
+    }
+    if (opt.follow) { const d = planet.position.clone().sub(prevT); camera.position.add(d); controls.target.copy(planet.position); }
+    prevT.copy(planet.position);
+    last = ts; controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}, 30);
+}
+}
+</script>

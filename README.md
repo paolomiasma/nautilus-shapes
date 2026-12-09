@@ -10,6 +10,7 @@ Live site: https://paolomiasma.github.io/nautilus-shapes/
 | [Paper doll noodle](paper-doll-noodle.html) | One life from conception to old age, walking the whole way. |
 | [Family noodle](family-noodle.html) | Five generations; children split off their mother's branch at birth. |
 | [Planet noodle](planet-noodle.html) | All life from one point, spreading over a sphere like a slime mold. |
+| [Orbit noodle](orbit-noodle.html) | The planet orbiting its star, its trail ringing the sun, life wound around it. |
 
 Each page is a single HTML file using [three.js](https://threejs.org/) r128 from a CDN. Open it in a browser; no build step.
 
